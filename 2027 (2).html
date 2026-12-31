@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>信運猴祝您 2027新年快樂 Happy new year</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon-cyan: #00f0ff;
+      --neon-blue: #38bdf8;
+      --neon-violet: #a855f7;
+      --neon-pink: #ff2a85;
+      --neon-mint: #00ffa3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at 50% 35%, #2563eb 0%, #173a8a 45%, #0e255c 85%, #091a44 100%);
+      color: #f8fafc;
+    }
+
+    .font-tech {
+      font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+    }
+
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: crosshair;
+    }
+
+    .glass-panel {
+      background: rgba(12, 28, 72, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      box-shadow: 0 8px 32px rgba(4, 12, 38, 0.5), inset 0 0 18px rgba(0, 240, 255, 0.14);
+    }
+
+    .glass-cyber {
+      background: linear-gradient(135deg, rgba(16, 34, 88, 0.84), rgba(24, 16, 68, 0.88));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(192, 132, 252, 0.72);
+      box-shadow: 0 12px 45px rgba(4, 10, 35, 0.65), 0 0 30px rgba(255, 42, 133, 0.28), inset 0 0 24px rgba(0, 240, 255, 0.18);
+    }
+
+    .tech-btn {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .tech-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.6);
+    }
+    .tech-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .cyber-btn {
+      background: linear-gradient(135deg, #00f0ff 0%, #8b5cf6 52%, #ff2a85 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(6, 18, 46, 0.6);
+      border: 1px solid rgba(240, 248, 255, 0.65);
+      box-shadow: 0 4px 22px rgba(168, 85, 247, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+    }
+    .cyber-btn:hover {
+      box-shadow: 0 0 30px rgba(255, 42, 133, 0.85), 0 0 18px rgba(0, 240, 255, 0.8);
+    }
+
+    #heroStageWrapper {
+      position: fixed;
+      z-index: 15;
+      left: 0;
+      top: 0;
+      width: clamp(250px, 35vh, 370px);
+      height: clamp(250px, 35vh, 370px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.35s ease;
+    }
+
+    @media (max-width: 768px) {
+      #heroStageWrapper {
+        width: clamp(210px, 31vh, 275px);
+        height: clamp(210px, 31vh, 275px);
+      }
+    }
+
+    body.modal-open #heroStageWrapper {
+      opacity: 0.18;
+      filter: blur(2px);
+    }
+    body.modal-open #heroInteractiveBtn {
+      pointer-events: none;
+    }
+
+    #heroInteractiveBtn {
+      pointer-events: auto;
+      cursor: pointer;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      filter: drop-shadow(0 0 22px rgba(0, 240, 255, 0.72)) drop-shadow(0 0 32px rgba(168, 85, 247, 0.48));
+    }
+
+    #heroInteractiveBtn:hover {
+      filter: drop-shadow(0 0 28px rgba(0, 255, 163, 0.88)) drop-shadow(0 0 26px rgba(255, 42, 133, 0.82));
+    }
+
+    @keyframes popBubble {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.8); }
+      15% { opacity: 1; transform: translate(-50%, 0px) scale(1.04); }
+      25% { transform: translate(-50%, 0px) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -14px) scale(0.92); }
+    }
+    .speech-bubble-anim {
+      animation: popBubble 3.2s forwards;
+    }
+
+    .card-perspective {
+      perspective: 1200px;
+    }
+    #holoCardInner {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, opacity 0.35s ease;
+    }
+    @keyframes cardFlipIn {
+      0% { opacity: 0; transform: rotateY(-75deg) rotateX(15deg) scale(0.78); }
+      65% { opacity: 1; transform: rotateY(8deg) rotateX(-3deg) scale(1.02); }
+      100% { opacity: 1; transform: rotateY(0deg) rotateX(0deg) scale(1); }
+    }
+    .card-enter {
+      animation: cardFlipIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .badge-float {
+      animation: floatBadge 2.4s ease-in-out infinite;
+    }
+
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #countdownOverlay {
+      background: rgba(6, 14, 38, 0.70);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #countdownOverlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes countPop {
+      0% { opacity: 0; transform: scale(0.55); }
+      35% { opacity: 1; transform: scale(1.14); }
+      75% { opacity: 1; transform: scale(0.98); }
+      100% { opacity: 0; transform: scale(1.28); }
+    }
+    .count-number-anim {
+      animation: countPop 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(8, 24, 56, 0.4); border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.5); border-radius: 6px; }
+  </style>
+</head>
+<body>
+
+  <canvas id="sceneCanvas"></canvas>
+
+  <header id="topHudHeader" class="fixed top-0 left-0 right-0 z-20 px-3 pt-2.5 pb-2 md:px-6 md:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 pointer-events-none">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-2 pointer-events-auto w-full md:w-auto">
+      <div class="glass-panel rounded-2xl px-4 py-2.5 md:px-5 md:py-3 flex items-center w-full md:w-auto">
+        <div class="min-w-0 flex-1">
+          <div class="font-black text-lg sm:text-xl md:text-2xl leading-snug tracking-wide bg-gradient-to-r from-cyan-200 via-white to-pink-300 bg-clip-text text-transparent drop-shadow">
+            信運猴 送來 2027 最誠摯的新年祝福
+          </div>
+          <p id="fixedBlessingLine" class="mt-0.5 text-xs sm:text-sm md:text-base text-cyan-100/95 font-medium leading-snug">
+            祝您 2027 璀璨啟程
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="topActionBtns" class="flex flex-col sm:flex-row sm:items-center md:justify-end gap-2 pointer-events-auto w-full md:w-auto">
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button id="sfxToggleBtn" type="button" class="tech-btn glass-panel rounded-xl px-3.5 py-2 md:px-4 md:py-2.5 flex items-center justify-center gap-1.5 text-sm md:text-base font-bold text-cyan-100 hover:border-cyan-300 whitespace-nowrap" title="切換煙火與互動音效">
+          <svg id="sfxSvgIcon" class="w-4 h-4 md:w-5 md:h-5 text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="sfxBtnLabel">音效</span>
+        </button>
+
+        <button id="openCardBtn" type="button" class="tech-btn cyber-btn flex-1 sm:flex-initial rounded-xl px-4 py-2 md:px-5 md:py-2.5 flex items-center justify-center gap-2 text-sm md:text-base font-extrabold tracking-wide whitespace-nowrap">
+          <svg class="w-4 h-4 md:w-5 md:h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            <path d="M12 13.5c-1.2-1.1-2.5-.3-2.5.9 0 1.3 2.5 2.6 2.5 2.6s2.5-1.3 2.5-2.6c0-1.2-1.3-2-2.5-.9z" fill="#ff2a85" stroke="none"></path>
+          </svg>
+          <span>用你的名字送出祝福</span>
+        </button>
+      </div>
+
+      <div class="glass-panel self-start sm:self-auto rounded-full px-3.5 py-1.5 flex items-center gap-2 border-purple-400/50">
+        <svg class="w-4 h-4 text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+        </svg>
+        <span class="text-[13px] md:text-sm font-bold text-cyan-100 whitespace-nowrap">跨年戰鬥力</span>
+        <div class="flex items-center gap-1.5" id="energyDots">
+          <span class="w-3 h-3 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+          <span class="w-3 h-3 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+          <span class="w-3 h-3 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+          <span class="w-3 h-3 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+          <span class="w-3 h-3 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+        </div>
+        <span id="energyCountText" class="font-tech text-xs md:text-sm font-bold text-pink-300">0/5</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="taipei101Hint" class="fixed z-10 pointer-events-none badge-float transition-opacity duration-700">
+    <div class="glass-panel rounded-full px-3.5 py-2 border-pink-400/60 flex items-center gap-2 shadow-lg shadow-pink-500/25">
+      <svg class="w-4 h-4 text-pink-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+      </svg>
+      <span class="text-xs sm:text-sm font-bold text-cyan-100 whitespace-nowrap">點擊大樓或夜空施放煙火</span>
+    </div>
+  </div>
+
+  <div id="heroStageWrapper">
+    <div id="heroSpeechBubble" class="absolute -top-12 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl glass-cyber text-center min-w-[200px] max-w-[290px] opacity-0 pointer-events-none z-20">
+      <p id="heroSpeechText" class="text-sm sm:text-base font-bold text-cyan-100 leading-snug drop-shadow whitespace-nowrap"></p>
+    </div>
+
+    <button id="heroInteractiveBtn" type="button" aria-label="點擊信運猴動起來">
+      <canvas id="heroCanvas" width="460" height="480" class="w-full h-full block"></canvas>
+    </button>
+
+    <div id="heroTapHint" class="absolute -bottom-3 left-1/2 -translate-x-1/2 z-20 transition-opacity duration-300 pointer-events-auto cursor-pointer badge-float">
+      <div class="glass-cyber rounded-full px-4 py-1.5 border-cyan-300/80 flex items-center gap-1.5 shadow-lg">
+        <span class="text-sm sm:text-base font-extrabold text-white whitespace-nowrap tracking-wide">點我動起來</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="countdownOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 text-center">
+    <div id="countdownStartBox" class="glass-cyber rounded-3xl px-7 py-8 sm:px-9 sm:py-9 max-w-md w-full space-y-5">
+      <div class="flex items-baseline justify-center gap-2">
+        <span id="overlaySenderName" class="text-3xl sm:text-4xl font-black tracking-wider bg-gradient-to-r from-cyan-200 via-white to-pink-300 bg-clip-text text-transparent">
+          林孝信
+        </span>
+        <span id="overlaySenderTitle" class="text-xs sm:text-sm font-semibold tracking-widest text-cyan-200/90">
+          總裁
+        </span>
+      </div>
+      <p id="overlayBlessingText" class="text-base sm:text-lg text-cyan-100/95 leading-relaxed font-semibold">
+        邀請您一起倒數跨年 感恩2026  迎接2027
+      </p>
+
+      <button id="startCountdownBtn" type="button" class="tech-btn cyber-btn w-full rounded-2xl py-4 px-6 text-xl sm:text-2xl font-black tracking-wider shadow-2xl">
+        點我倒數
+      </button>
+    </div>
+    <div id="countdownNumberDisplay" class="hidden font-tech font-black text-[110px] sm:text-[150px] leading-none bg-gradient-to-b from-white via-cyan-200 to-pink-400 bg-clip-text text-transparent drop-shadow-[0_0_40px_rgba(0,240,255,0.85)]">
+      3
+    </div>
+  </div>
+
+  <footer id="bottomHudFooter" class="fixed bottom-3 left-0 right-0 z-20 px-4 flex items-center justify-center pointer-events-none">
+    <button id="grandFinaleBtn" type="button" class="tech-btn cyber-btn pointer-events-auto rounded-2xl px-6 py-3 text-base sm:text-lg font-black tracking-wider flex items-center gap-2 shadow-2xl">
+      <svg class="w-5 h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+        <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+      </svg>
+      <span>2027 跨年大匯演</span>
+    </button>
+  </footer>
+
+  <div id="cardModal" class="fixed inset-0 z-40 hidden items-center justify-center px-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="card-perspective w-full max-w-md">
+      <div id="holoCardInner" class="glass-cyber rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-white/15 pb-3">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-6 h-6 text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L15.2 8.8L22 12L15.2 15.2L12 22L8.8 15.2L2 12L8.8 8.8L12 2Z"/>
+            </svg>
+            <div>
+              <h2 class="font-tech font-extrabold text-base sm:text-lg tracking-wider bg-gradient-to-r from-cyan-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
+                2027 HOLOGRAPHIC GREETING
+              </h2>
+              <p class="text-xs text-cyan-200/90">信運猴 × 璀璨跨年煙火 專屬祝賀卡</p>
+            </div>
+          </div>
+          <button id="closeCardBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center text-base text-white/90 transition" aria-label="關閉祝賀卡">
+            ✕
+          </button>
+        </div>
+
+        <div id="cardViewSection" class="hidden space-y-4">
+          <div class="rounded-2xl bg-slate-900/55 border border-cyan-400/35 p-4 sm:p-5 shadow-inner text-center">
+            <div class="flex items-baseline justify-center gap-1.5">
+              <span id="cardDisplaySender" class="selectable-text text-3xl sm:text-4xl font-black tracking-wider bg-gradient-to-r from-cyan-200 via-white to-pink-300 bg-clip-text text-transparent"></span>
+              <span id="cardDisplayTitle" class="text-sm sm:text-base font-semibold tracking-widest text-cyan-200/90"></span>
+            </div>
+            <p id="cardDisplayMessage" class="selectable-text mt-3 whitespace-pre-line text-base sm:text-lg leading-relaxed text-slate-50 font-medium tracking-wide"></p>
+            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-center">
+              <span class="text-xs sm:text-sm text-cyan-300/85 font-tech">HAPPY NEW YEAR 2027</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            <button id="switchEditBtn" type="button" class="tech-btn glass-panel rounded-xl px-4 py-2.5 text-sm sm:text-base font-bold text-cyan-200 hover:border-cyan-300 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>重新輸入名字</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="copyShareLinkBtn" type="button" class="tech-btn cyber-btn rounded-xl px-4 py-2.5 text-sm sm:text-base font-extrabold flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>複製專屬祝賀連結</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cardEditSection" class="space-y-3.5">
+          <div>
+            <label for="inputCardSender" class="block text-base font-bold text-cyan-200 mb-1.5">
+              ✦ 請輸入您的名字：
+            </label>
+            <input id="inputCardSender" type="text" maxlength="24"
+              class="selectable-text w-full rounded-xl bg-slate-900/80 border border-cyan-400/50 focus:border-pink-400 focus:outline-none px-4 py-3 text-xl text-pink-200 font-black"
+              placeholder="輸入您的名字後即可產生分享連結" />
+            <p class="mt-2 text-xs sm:text-sm text-cyan-200/80">
+              固定祝福語：祝您 2027 璀璨啟程
+            </p>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button id="cancelEditBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm sm:text-base text-white/80 hover:bg-white/10 transition">
+              取消
+            </button>
+            <button id="saveCardBtn" type="button" class="tech-btn cyber-btn rounded-xl px-5 py-2.5 text-sm sm:text-base font-extrabold flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L15.2 8.8L22 12L15.2 15.2L12 22L8.8 15.2L2 12L8.8 8.8L12 2Z"/>
+              </svg>
+              <span>儲存並複製分享連結</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+    <div class="glass-cyber rounded-full px-5 py-2.5 flex items-center gap-2 shadow-2xl">
+      <svg class="w-4 h-4 text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L15.2 8.8L22 12L15.2 15.2L12 22L8.8 15.2L2 12L8.8 8.8L12 2Z"/>
+      </svg>
+      <span id="toastMessage" class="text-sm sm:text-base font-bold text-white whitespace-nowrap">已複製連結！</span>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_GREETING = {
+      overlayMessage: "邀請您一起倒數跨年 感恩2026  迎接2027",
+      message: "祝您 2027 璀璨啟程",
+      sender: "林孝信"
+    };
+
+    function encodeToUtf8Hex(str) {
+      try {
+        const bytes = new TextEncoder().encode(str);
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return encodeURIComponent(str);
+      }
+    }
+
+    function smartDecodeParam(raw) {
+      if (!raw) return '';
+      const cleaned = raw.trim();
+      if (/^[0-9a-fA-F]+$/.test(cleaned) && cleaned.length >= 4 && cleaned.length % 2 === 0) {
+        try {
+          const bytes = new Uint8Array(cleaned.length / 2);
+          for (let i = 0; i < cleaned.length; i += 2) {
+            bytes[i / 2] = parseInt(cleaned.substring(i, i + 2), 16);
+          }
+          const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          if (decoded) return decoded;
+        } catch (err) {}
+      }
+      try {
+        return decodeURIComponent(cleaned);
+      } catch (e) {
+        return cleaned;
+      }
+    }
+
+    let currentCardData = { ...DEFAULT_GREETING };
+    let hasCustomUrlCard = false;
+
+    function shouldShowPresidentTitle(senderName) {
+      return !hasCustomUrlCard && (senderName || '').trim() === DEFAULT_GREETING.sender;
+    }
+
+    function setTextIfPresent(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function applySenderGreetingUI() {
+      const name = currentCardData.sender || DEFAULT_GREETING.sender;
+      const msg = DEFAULT_GREETING.message;
+      const overlayMsg = DEFAULT_GREETING.overlayMessage;
+      const titleText = shouldShowPresidentTitle(name) ? '總裁' : '';
+
+      setTextIfPresent('fixedBlessingLine', msg);
+      setTextIfPresent('overlaySenderName', name);
+      setTextIfPresent('overlaySenderTitle', titleText);
+      setTextIfPresent('overlayBlessingText', overlayMsg);
+      setTextIfPresent('cardDisplaySender', name);
+      setTextIfPresent('cardDisplayTitle', titleText);
+      setTextIfPresent('cardDisplayMessage', msg);
+    }
+
+    function loadGreetingFromUrl() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const fParam = urlParams.get('f');
+        const nParam = urlParams.get('n');
+        const hash = window.location.hash || '';
+
+        let parsedSender = '';
+        if (nParam) {
+          parsedSender = smartDecodeParam(nParam);
+        } else if (fParam) {
+          parsedSender = smartDecodeParam(fParam);
+        } else if (hash.startsWith('#card-')) {
+          const fullText = smartDecodeParam(hash.slice(6));
+          if (fullText) {
+            parsedSender = fullText.split(/\r?\n/)[0].trim();
+          }
+        }
+
+        if (parsedSender) {
+          currentCardData.sender = parsedSender;
+          hasCustomUrlCard = parsedSender !== DEFAULT_GREETING.sender;
+        }
+      } catch (err) {
+        console.warn('解析網址祝賀參數失敗，使用預設姓名:', err);
+      }
+      currentCardData.message = DEFAULT_GREETING.message;
+      applySenderGreetingUI();
+    }
+
+    function buildShareableUrl(_message, sender) {
+      const cleanSender = (sender || DEFAULT_GREETING.sender).trim();
+      const hexSender = encodeToUtf8Hex(cleanSender);
+      const combinedCard = `${cleanSender}\n${DEFAULT_GREETING.message}`;
+      const hexCard = encodeToUtf8Hex(combinedCard);
+
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const newQueryAndHash = `?v=2027&f=${hexSender}#card-${hexCard}`;
+      try {
+        window.history.replaceState(null, '', newQueryAndHash);
+      } catch (e) {
+        window.location.hash = `card-${hexCard}`;
+      }
+      return `${baseUrl}${newQueryAndHash}`;
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      return success;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-3');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-3');
+      }, 3000);
+    }
+
+    class FestiveSynthAudio {
+      constructor() {
+        this.ctx = null;
+        this.sfxEnabled = true;
+        this.noiseBuffer = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.createNoiseBuffer();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      createNoiseBuffer() {
+        if (!this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 1.5;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        this.noiseBuffer = buffer;
+      }
+
+      toggleSfx() {
+        this.init();
+        this.sfxEnabled = !this.sfxEnabled;
+        if (this.sfxEnabled) this.playPowerChime();
+        updateAudioUI();
+      }
+
+      playBellNote(freq, startTime, duration, gainVal) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const subOsc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+        subOsc.type = 'triangle';
+        subOsc.frequency.setValueAtTime(freq * 2, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+        const subGain = this.ctx.createGain();
+        subGain.gain.value = 0.25;
+
+        osc.connect(gain);
+        subOsc.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(startTime);
+        subOsc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+        subOsc.stop(startTime + duration + 0.02);
+      }
+
+      playFireworkLaunch() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.16);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      playFireworkBurst(pitchScale = 1) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const popOsc = this.ctx.createOscillator();
+        const popGain = this.ctx.createGain();
+        popOsc.type = 'sine';
+        popOsc.frequency.setValueAtTime(340 * pitchScale, now);
+        popOsc.frequency.exponentialRampToValueAtTime(720 * pitchScale, now + 0.08);
+        popGain.gain.setValueAtTime(0.045, now);
+        popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        popOsc.connect(popGain);
+        popGain.connect(this.ctx.destination);
+        popOsc.start(now);
+        popOsc.stop(now + 0.12);
+
+        this.playBellNote(1046.5 * pitchScale, now + 0.02, 0.24, 0.032);
+        this.playBellNote(1567.98 * pitchScale, now + 0.09, 0.28, 0.024);
+      }
+
+      playCountdownTick(stepNum = 3) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const pitchMap = { 3: 587.33, 2: 659.25, 1: 783.99 };
+        const baseFreq = pitchMap[stepNum] || 659.25;
+
+        const pulseOsc = this.ctx.createOscillator();
+        const pulseGain = this.ctx.createGain();
+        pulseOsc.type = 'triangle';
+        pulseOsc.frequency.setValueAtTime(baseFreq * 0.5, now);
+        pulseOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.25, now + 0.32);
+        pulseGain.gain.setValueAtTime(0.06, now);
+        pulseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        pulseOsc.connect(pulseGain);
+        pulseGain.connect(this.ctx.destination);
+        pulseOsc.start(now);
+        pulseOsc.stop(now + 0.35);
+
+        this.playBellNote(baseFreq, now, 0.36, 0.075);
+        this.playBellNote(baseFreq * 1.5, now + 0.045, 0.42, 0.055);
+
+        if (stepNum === 1) {
+          this.playBellNote(1046.5, now + 0.14, 0.45, 0.065);
+          this.playBellNote(1567.98, now + 0.24, 0.52, 0.07);
+        }
+      }
+
+      playHeroCheerSfx(level = 1) {
+        if (!this.sfxEnabled) return;
+        this.init();
+
+        const playFallbackVoiceAndChime = () => {
+          if (this.ctx) {
+            const now = this.ctx.currentTime;
+            const stepSemitone = Math.pow(1.059463, Math.min(4, Math.max(0, level - 1)));
+            const notes = [587.33, 783.99, 987.77, 1174.66];
+            notes.forEach((f, idx) => {
+              this.playBellNote(f * stepSemitone, now + idx * 0.055, 0.22, 0.032);
+            });
+          }
+
+          try {
+            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance('新年快樂！');
+              utter.lang = 'zh-TW';
+              utter.pitch = 1.65;
+              utter.rate = 1.18;
+              utter.volume = 0.95;
+
+              const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+              const twVoice =
+                voices.find(v => /zh-TW|cmn-Hant-TW|Taiwan/i.test(v.lang)) ||
+                voices.find(v => /zh/i.test(v.lang));
+              if (twVoice) utter.voice = twVoice;
+
+              window.speechSynthesis.speak(utter);
+            }
+          } catch (err) {}
+        };
+
+        try {
+          const audio = new Audio('新年快樂.mp3');
+          audio.volume = 0.95;
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.catch(() => {
+              playFallbackVoiceAndChime();
+            });
+          }
+        } catch (e) {
+          playFallbackVoiceAndChime();
+        }
+      }
+
+      playGrandFanfare() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+        notes.forEach((f, idx) => {
+          this.playBellNote(f, now + idx * 0.075, 0.65, 0.085);
+        });
+      }
+
+      playPowerChime() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playBellNote(880, now, 0.18, 0.05);
+        this.playBellNote(1318.5, now + 0.07, 0.25, 0.06);
+      }
+    }
+
+    const audioManager = new FestiveSynthAudio();
+
+    function updateAudioUI() {
+      const sfxLabel = document.getElementById('sfxBtnLabel');
+      const sfxIcon = document.getElementById('sfxSvgIcon');
+      if (sfxLabel) sfxLabel.textContent = audioManager.sfxEnabled ? '音效' : '靜音';
+      if (sfxIcon) sfxIcon.style.opacity = audioManager.sfxEnabled ? '1' : '0.45';
+    }
+
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    const heroWrapperEl = document.getElementById('heroStageWrapper');
+    const heroBtnEl = document.getElementById('heroInteractiveBtn');
+
+    const heroState = {
+      frames: [],
+      rawImage: null,
+      mode: 'loading',
+      poseIndex: 0,
+      energyCount: 0,
+      glowPulse: 0,
+      autoPoseTimer: 0,
+      x: window.innerWidth * 0.30,
+      y: window.innerHeight * 0.66,
+      vx: 0,
+      vy: 0,
+      cruisePhase: 0,
+      finaleDanceTimer: 0,
+      bankDeg: 0,
+      cheerJumpProgress: 0,
+      cheerRings: [],
+      squashX: 1,
+      squashY: 1,
+      beatBounceY: 0
+    };
+
+    function initHeroImage() {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          const maxDim = 900;
+          const scale = Math.max(w, h) > maxDim ? maxDim / Math.max(w, h) : 1;
+          const pw = Math.max(1, Math.round(w * scale));
+          const ph = Math.max(1, Math.round(h * scale));
+
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = pw;
+          offCanvas.height = ph;
+          const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+          offCtx.drawImage(img, 0, 0, pw, ph);
+
+          const imgData = offCtx.getImageData(0, 0, pw, ph);
+          const data = imgData.data;
+
+          const totalPixels = pw * ph;
+          const visited = new Uint8Array(totalPixels);
+          const queue = new Int32Array(totalPixels);
+          let head = 0, tail = 0;
+
+          const isBgWhite = (pIdx) => {
+            const i = pIdx * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+            if (a < 20) return true;
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            return (r > 232 && g > 232 && b > 232 && (maxC - minC) < 22);
+          };
+
+          for (let x = 0; x < pw; x++) {
+            const topIdx = x;
+            const botIdx = (ph - 1) * pw + x;
+            if (isBgWhite(topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
+            if (isBgWhite(botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
+          }
+          for (let y = 1; y < ph - 1; y++) {
+            const leftIdx = y * pw;
+            const rightIdx = y * pw + (pw - 1);
+            if (isBgWhite(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+            if (isBgWhite(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+          }
+
+          while (head < tail) {
+            const curr = queue[head++];
+            const cx = curr % pw;
+            const cy = (curr - cx) / pw;
+            data[curr * 4 + 3] = 0;
+
+            if (cx > 0) { const n = curr - 1; if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
+            if (cx < pw - 1) { const n = curr + 1; if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
+            if (cy > 0) { const n = curr - pw; if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
+            if (cy < ph - 1) { const n = curr + pw; if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
+          }
+
+          offCtx.putImageData(imgData, 0, 0);
+
+          const singleFrame = document.createElement('canvas');
+          singleFrame.width = 460;
+          singleFrame.height = 480;
+          const fCtx = singleFrame.getContext('2d');
+          const fitScale = Math.min(410 / pw, 382 / ph);
+          const dw = pw * fitScale;
+          const dh = ph * fitScale;
+          fCtx.drawImage(offCanvas, (460 - dw) / 2, 408 - dh, dw, dh);
+
+          heroState.frames = [singleFrame];
+          heroState.mode = 'frames';
+        } catch (err) {
+          console.warn('單張去背受限，改用直接繪製:', err);
+          heroState.rawImage = img;
+          heroState.mode = 'sprite';
+        }
+      };
+      img.onerror = () => {
+        console.info('使用內建無黃色 3D 質感 AI 科技猴角色渲染備援');
+        heroState.mode = 'procedural';
+      };
+      img.src = '信運猴001_3D.png';
+    }
+
+    function drawProceduralLuckyMonkey(pCtx, poseIdx, pulse) {
+      pCtx.save();
+      pCtx.translate(230, 232);
+
+      const bodyTilt = poseIdx === 1 ? -0.06 : poseIdx === 2 ? 0.07 : poseIdx === 3 ? -0.09 : 0;
+      const jumpOffset = poseIdx === 3 ? -16 : 0;
+      pCtx.translate(0, jumpOffset);
+      pCtx.rotate(bodyTilt);
+
+      pCtx.save();
+      pCtx.strokeStyle = '#be123c';
+      pCtx.lineWidth = 12;
+      pCtx.lineCap = 'round';
+      pCtx.beginPath();
+      if (poseIdx === 1) {
+        pCtx.moveTo(-18, 60);
+        pCtx.bezierCurveTo(-88, 92, -108, 22, -78, 6);
+      } else {
+        pCtx.moveTo(18, 60);
+        pCtx.bezierCurveTo(98, 96, 118, 36, 94, 16);
+      }
+      pCtx.stroke();
+      pCtx.restore();
+
+      const drawBoot = (x, y, angle) => {
+        pCtx.save();
+        pCtx.translate(x, y);
+        pCtx.rotate(angle);
+        pCtx.fillStyle = '#1d4ed8';
+        pCtx.beginPath();
+        pCtx.roundRect(-14, -8, 28, 46, 10);
+        pCtx.fill();
+
+        const bootGrad = pCtx.createLinearGradient(-20, 22, 22, 70);
+        bootGrad.addColorStop(0, '#06b6d4');
+        bootGrad.addColorStop(1, '#0e7490');
+        pCtx.fillStyle = bootGrad;
+        pCtx.beginPath();
+        pCtx.roundRect(-18, 24, 36, 40, 11);
+        pCtx.roundRect(-26, 48, 48, 22, 11);
+        pCtx.fill();
+
+        pCtx.fillStyle = '#f0f9ff';
+        pCtx.beginPath();
+        pCtx.roundRect(-26, 64, 48, 8, 4);
+        pCtx.fill();
+        pCtx.restore();
+      };
+
+      if (poseIdx === 3) {
+        drawBoot(-28, 68, 0.24);
+        drawBoot(28, 76, -0.18);
+      } else {
+        drawBoot(-26, 78, 0.05);
+        drawBoot(26, 78, -0.05);
+      }
+
+      pCtx.fillStyle = '#1e40af';
+      pCtx.beginPath();
+      pCtx.roundRect(-38, 6, 76, 76, 24);
+      pCtx.fill();
+
+      const vestGrad = pCtx.createLinearGradient(-44, 0, 44, 82);
+      vestGrad.addColorStop(0, '#ffffff');
+      vestGrad.addColorStop(1, '#dbeafe');
+      pCtx.fillStyle = vestGrad;
+      pCtx.beginPath();
+      pCtx.roundRect(-42, 4, 30, 72, 11);
+      pCtx.fill();
+      pCtx.beginPath();
+      pCtx.roundRect(12, 4, 30, 72, 11);
+      pCtx.fill();
+
+      pCtx.fillStyle = '#0f172a';
+      pCtx.font = '900 16px Orbitron, sans-serif';
+      pCtx.textAlign = 'center';
+      pCtx.fillText('AI', -27, 38);
+
+      const drawArmAndHand = (sx, sy, ex, ey, glowingPalm) => {
+        pCtx.save();
+        pCtx.strokeStyle = '#e11d48';
+        pCtx.lineWidth = 16;
+        pCtx.lineCap = 'round';
+        pCtx.beginPath();
+        pCtx.moveTo(sx, sy);
+        pCtx.quadraticCurveTo((sx + ex) / 2, sy + 16, ex, ey);
+        pCtx.stroke();
+
+        pCtx.fillStyle = '#f8d5e0';
+        pCtx.beginPath();
+        pCtx.arc(ex, ey, 18, 0, Math.PI * 2);
+        pCtx.fill();
+
+        if (glowingPalm) {
+          const r = 13 + Math.sin(pulse * 5) * 3;
+          const glow = pCtx.createRadialGradient(ex, ey, 2, ex, ey, r * 2.2);
+          glow.addColorStop(0, '#ffffff');
+          glow.addColorStop(0.42, '#00f0ff');
+          glow.addColorStop(0.75, 'rgba(168, 85, 247, 0.55)');
+          glow.addColorStop(1, 'rgba(0, 240, 255, 0)');
+          pCtx.fillStyle = glow;
+          pCtx.beginPath();
+          pCtx.arc(ex, ey, r * 2.2, 0, Math.PI * 2);
+          pCtx.fill();
+        }
+        pCtx.restore();
+      };
+
+      drawArmAndHand(-40, 24, -72, 72, true);
+      drawArmAndHand(40, 24, 72, 72, true);
+
+      const drawEar = (ex, ey) => {
+        pCtx.fillStyle = '#f8d5e0';
+        pCtx.beginPath();
+        pCtx.arc(ex, ey, 36, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.fillStyle = '#eeb8c9';
+        pCtx.beginPath();
+        pCtx.arc(ex, ey, 22, 0, Math.PI * 2);
+        pCtx.fill();
+      };
+      drawEar(-82, -60);
+      drawEar(82, -60);
+
+      const hairGrad = pCtx.createLinearGradient(0, -155, 0, -5);
+      hairGrad.addColorStop(0, '#f43f5e');
+      hairGrad.addColorStop(1, '#be123c');
+      pCtx.fillStyle = hairGrad;
+      pCtx.beginPath();
+      pCtx.ellipse(0, -64, 78, 68, 0, 0, Math.PI * 2);
+      pCtx.fill();
+
+      const faceGrad = pCtx.createRadialGradient(0, -60, 10, 0, -54, 70);
+      faceGrad.addColorStop(0, '#fdf2f8');
+      faceGrad.addColorStop(1, '#f3c6d6');
+      pCtx.fillStyle = faceGrad;
+      pCtx.beginPath();
+      pCtx.arc(-27, -64, 41, 0, Math.PI * 2);
+      pCtx.arc(27, -64, 41, 0, Math.PI * 2);
+      pCtx.ellipse(0, -42, 62, 39, 0, 0, Math.PI * 2);
+      pCtx.fill();
+
+      const drawEye = (ex, ey) => {
+        const eyeGrad = pCtx.createLinearGradient(ex, ey - 20, ex, ey + 20);
+        eyeGrad.addColorStop(0, '#1d4ed8');
+        eyeGrad.addColorStop(1, '#00f0ff');
+        pCtx.fillStyle = eyeGrad;
+        pCtx.beginPath();
+        pCtx.ellipse(ex, ey, 12, 20, 0, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.fillStyle = '#ffffff';
+        pCtx.beginPath();
+        pCtx.ellipse(ex - 4, ey - 8, 4, 6, -0.2, 0, Math.PI * 2);
+        pCtx.fill();
+      };
+      drawEye(-27, -62);
+      drawEye(27, -62);
+
+      pCtx.restore();
+    }
+
+    function drawCyberHoverboard(hCtx, pulse) {
+      hCtx.save();
+      const cx = 230;
+      const cy = 414;
+
+      const jetLen = 36 + Math.sin(pulse * 18) * 10;
+      for (const offsetX of [-68, 0, 68]) {
+        const jetGrad = hCtx.createLinearGradient(cx + offsetX, cy + 6, cx + offsetX, cy + 10 + jetLen);
+        jetGrad.addColorStop(0, '#ffffff');
+        jetGrad.addColorStop(0.35, offsetX === 0 ? '#ff2a85' : '#00f0ff');
+        jetGrad.addColorStop(0.75, 'rgba(168, 85, 247, 0.45)');
+        jetGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        hCtx.fillStyle = jetGrad;
+        hCtx.beginPath();
+        hCtx.moveTo(cx + offsetX - 16, cy + 6);
+        hCtx.lineTo(cx + offsetX + 16, cy + 6);
+        hCtx.lineTo(cx + offsetX, cy + 12 + jetLen);
+        hCtx.closePath();
+        hCtx.fill();
+      }
+
+      hCtx.strokeStyle = 'rgba(0, 240, 255, 0.85)';
+      hCtx.lineWidth = 3;
+      hCtx.beginPath();
+      hCtx.ellipse(cx, cy + 4, 152 + Math.sin(pulse * 6) * 4, 26, 0, 0, Math.PI * 2);
+      hCtx.stroke();
+
+      hCtx.strokeStyle = 'rgba(255, 42, 133, 0.78)';
+      hCtx.lineWidth = 2.2;
+      hCtx.setLineDash([18, 12]);
+      hCtx.lineDashOffset = -pulse * 65;
+      hCtx.beginPath();
+      hCtx.ellipse(cx, cy + 4, 132, 20, 0, 0, Math.PI * 2);
+      hCtx.stroke();
+      hCtx.setLineDash([]);
+
+      const deckGrad = hCtx.createLinearGradient(cx - 125, cy - 12, cx + 125, cy + 14);
+      deckGrad.addColorStop(0, '#0891b2');
+      deckGrad.addColorStop(0.3, '#1e1b4b');
+      deckGrad.addColorStop(0.5, '#4c1d95');
+      deckGrad.addColorStop(0.7, '#1e1b4b');
+      deckGrad.addColorStop(1, '#be185d');
+
+      hCtx.fillStyle = deckGrad;
+      hCtx.strokeStyle = '#00f0ff';
+      hCtx.lineWidth = 2.6;
+      hCtx.beginPath();
+      hCtx.ellipse(cx, cy, 118, 13, 0, 0, Math.PI * 2);
+      hCtx.fill();
+      hCtx.stroke();
+
+      const padGrad = hCtx.createRadialGradient(cx, cy - 1, 4, cx, cy - 1, 78);
+      padGrad.addColorStop(0, '#f8fafc');
+      padGrad.addColorStop(0.38, '#00f0ff');
+      padGrad.addColorStop(0.75, 'rgba(255, 42, 133, 0.55)');
+      padGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+      hCtx.fillStyle = padGrad;
+      hCtx.beginPath();
+      hCtx.ellipse(cx, cy - 1, 78, 7.5, 0, 0, Math.PI * 2);
+      hCtx.fill();
+
+      for (const side of [-1, 1]) {
+        hCtx.fillStyle = side === -1 ? '#00ffa3' : '#ff2a85';
+        hCtx.beginPath();
+        hCtx.arc(cx + side * 104, cy, 4.2, 0, Math.PI * 2);
+        hCtx.fill();
+      }
+
+      hCtx.restore();
+    }
+
+    function updateHeroFlightAndRender(dt, timeSec) {
+      heroState.glowPulse += dt;
+
+      heroState.autoPoseTimer += dt;
+      if (heroState.autoPoseTimer >= 1.75) {
+        heroState.autoPoseTimer = 0;
+        heroState.poseIndex = (heroState.poseIndex + 1) % 4;
+        heroState.squashX = 1.04;
+        heroState.squashY = 0.96;
+      }
+
+      const isMobile = viewW <= 768;
+      const rectW = heroWrapperEl.offsetWidth || (isMobile ? 235 : 320);
+      const rectH = heroWrapperEl.offsetHeight || (isMobile ? 235 : 320);
+
+      let targetX, targetY;
+      if (heroState.finaleDanceTimer > 0) {
+        heroState.finaleDanceTimer -= dt;
+        if (isMobile) {
+          targetX = viewW * 0.40 + Math.sin(timeSec * 4.5) * (viewW * 0.13);
+          targetY = viewH * 0.61 + Math.cos(timeSec * 5.5) * 18;
+        } else {
+          targetX = viewW * 0.48 + Math.sin(timeSec * 4.8) * 85;
+          targetY = viewH * 0.56 + Math.cos(timeSec * 6.0) * 22;
+        }
+        if (Math.floor(timeSec * 5) % 2 === 0 && Math.random() < 0.22) {
+          heroState.poseIndex = (heroState.poseIndex + 1) % 4;
+        }
+      } else {
+        heroState.cruisePhase += dt * 0.78;
+        if (isMobile) {
+          const centerX = viewW * 0.36;
+          const ampX = viewW * 0.16;
+          const centerY = viewH * 0.63;
+          const ampY = viewH * 0.045;
+          targetX = centerX + Math.sin(heroState.cruisePhase) * ampX + parallax.currX * 18;
+          targetY = centerY + Math.sin(heroState.cruisePhase * 2) * ampY + parallax.currY * 12;
+        } else {
+          const centerX = viewW * 0.38;
+          const ampX = viewW * 0.22;
+          const centerY = viewH * 0.61;
+          const ampY = viewH * 0.095;
+          targetX = centerX + Math.sin(heroState.cruisePhase) * ampX + parallax.currX * 48;
+          targetY = centerY + Math.sin(heroState.cruisePhase * 2) * ampY + parallax.currY * 28;
+        }
+      }
+
+      const marginX = isMobile ? Math.max(88, rectW * 0.45) : 155;
+      let minY = isMobile ? viewH * 0.48 : 185;
+      const maxY = viewH - (isMobile ? 115 : 155);
+      if (minY > maxY) minY = maxY - 12;
+
+      targetX = Math.max(marginX, Math.min(viewW - marginX, targetX));
+      targetY = Math.max(minY, Math.min(maxY, targetY));
+
+      const springK = heroState.finaleDanceTimer > 0 ? 5.8 : 3.2;
+      const prevX = heroState.x;
+      const prevY = heroState.y;
+      heroState.x += (targetX - heroState.x) * Math.min(1, springK * dt);
+      heroState.y += (targetY - heroState.y) * Math.min(1, springK * dt);
+
+      heroState.vx = (heroState.x - prevX) / Math.max(0.001, dt);
+      heroState.vy = (heroState.y - prevY) / Math.max(0.001, dt);
+
+      const desiredBank = Math.max(-3.5, Math.min(3.5, heroState.vx * 0.014));
+      heroState.bankDeg += (desiredBank - heroState.bankDeg) * Math.min(1, dt * 8);
+
+      heroState.squashX += (1 - heroState.squashX) * Math.min(1, dt * 10);
+      heroState.squashY += (1 - heroState.squashY) * Math.min(1, dt * 10);
+      heroState.beatBounceY += (0 - heroState.beatBounceY) * Math.min(1, dt * 9);
+
+      let cheerJumpOffsetY = 0;
+      if (heroState.cheerJumpProgress > 0) {
+        heroState.cheerJumpProgress += dt * 2.15;
+        if (heroState.cheerJumpProgress >= 1) {
+          heroState.cheerJumpProgress = 0;
+          heroState.squashX = 1.08;
+          heroState.squashY = 0.92;
+        } else {
+          const p = heroState.cheerJumpProgress;
+          cheerJumpOffsetY = -Math.sin(p * Math.PI) * (isMobile ? 28 : 42);
+        }
+      }
+
+      const hoverBobY = Math.sin(timeSec * 4.0) * 7 + heroState.beatBounceY + cheerJumpOffsetY;
+
+      const tx = heroState.x - rectW / 2;
+      const ty = heroState.y - rectH / 2 + hoverBobY;
+      heroWrapperEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+      heroBtnEl.style.transform = `rotate(${heroState.bankDeg.toFixed(2)}deg) scale(${heroState.squashX.toFixed(3)}, ${heroState.squashY.toFixed(3)})`;
+
+      const spawnCount = heroState.cheerJumpProgress > 0 ? 3 : 2;
+      for (let i = 0; i < spawnCount; i++) {
+        spawnHoverboardTrailParticle(
+          heroState.x + (Math.random() - 0.5) * (rectW * 0.44),
+          heroState.y + rectH * 0.34 + hoverBobY,
+          -heroState.vx * 0.14 + (Math.random() - 0.5) * 55,
+          40 + Math.random() * 65
+        );
+      }
+
+      heroCtx.clearRect(0, 0, 460, 480);
+
+      const auraRadius = heroState.finaleDanceTimer > 0 ? 215 : 185;
+      const auraGrad = heroCtx.createRadialGradient(230, 225, 24, 230, 225, auraRadius);
+      auraGrad.addColorStop(0, 'rgba(0, 240, 255, 0.30)');
+      auraGrad.addColorStop(0.55, 'rgba(168, 85, 247, 0.16)');
+      auraGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+      heroCtx.fillStyle = auraGrad;
+      heroCtx.beginPath();
+      heroCtx.arc(230, 225, auraRadius, 0, Math.PI * 2);
+      heroCtx.fill();
+
+      if (heroState.finaleDanceTimer > 0) {
+        heroCtx.save();
+        heroCtx.translate(230, 414);
+        heroCtx.scale(1, 0.24);
+        heroCtx.rotate(timeSec * 2.0);
+        heroCtx.strokeStyle = 'rgba(0, 255, 163, 0.8)';
+        heroCtx.lineWidth = 4;
+        heroCtx.setLineDash([24, 14]);
+        heroCtx.beginPath();
+        heroCtx.arc(0, 0, 195, 0, Math.PI * 2);
+        heroCtx.stroke();
+        heroCtx.restore();
+      }
+
+      for (let i = heroState.cheerRings.length - 1; i >= 0; i--) {
+        const ring = heroState.cheerRings[i];
+        ring.progress += dt * 1.85;
+        if (ring.progress >= 1) {
+          heroState.cheerRings.splice(i, 1);
+          continue;
+        }
+        const rp = ring.progress;
+        heroCtx.save();
+        heroCtx.strokeStyle = ring.color;
+        heroCtx.globalAlpha = (1 - rp) * 0.9;
+        heroCtx.lineWidth = 3.5 * (1 - rp * 0.5);
+        heroCtx.beginPath();
+        heroCtx.ellipse(230, 412, 110 + rp * 105, 20 + rp * 22, 0, 0, Math.PI * 2);
+        heroCtx.stroke();
+        heroCtx.restore();
+      }
+
+      drawCyberHoverboard(heroCtx, heroState.glowPulse);
+
+      if (heroState.mode === 'frames' && heroState.frames.length > 0) {
+        const frame = heroState.frames[heroState.poseIndex % heroState.frames.length];
+        heroCtx.drawImage(frame, 0, 0);
+      } else if (heroState.mode === 'sprite' && heroState.rawImage) {
+        const img = heroState.rawImage;
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const scale = Math.min(410 / iw, 382 / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        heroCtx.drawImage(img, (460 - dw) / 2, 408 - dh, dw, dh);
+      } else {
+        drawProceduralLuckyMonkey(heroCtx, heroState.poseIndex, heroState.glowPulse);
+      }
+
+      const orbColors = ['#00f0ff', '#ff2a85', '#c084fc', '#00ffa3', '#f0f8ff', '#38bdf8'];
+      for (let i = 0; i < 6; i++) {
+        const angle = heroState.glowPulse * 2.4 + (i * Math.PI / 3);
+        const rx = 230 + Math.cos(angle) * 158;
+        const ry = 245 + Math.sin(angle * 1.4) * 78 - (i * 10);
+        heroCtx.fillStyle = orbColors[i % orbColors.length];
+        heroCtx.beginPath();
+        heroCtx.arc(rx, ry, 3.2 + Math.sin(heroState.glowPulse * 4 + i) * 1.3, 0, Math.PI * 2);
+        heroCtx.fill();
+      }
+    }
+
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const parallax = { targetX: 0, targetY: 0, currX: 0, currY: 0 };
+    const taipei101Bounds = { cx: 0, baseY: 0, topY: 0, spireTopY: 0, halfWidth: 50, tierCoords: [] };
+
+    let skyFlashIntensity = 0;
+    let stars = [];
+    let skylineBuildings = [];
+
+    function randomCyberColor() {
+      if (Math.random() < 0.2) return '#f8fafc';
+      const hue = 160 + Math.random() * 185;
+      return `hsl(${Math.round(hue)}, 96%, 66%)`;
+    }
+
+    function initEnvironmentElements() {
+      stars = [];
+      const starCount = Math.min(170, Math.floor((viewW * viewH) / 7200));
+      const starColors = ['#f8fafc', '#a5f3fc', '#e9d5ff', '#fbcfe8', '#67e8f9'];
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.62,
+          r: Math.random() * 1.8 + 0.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.3 + Math.random() * 2.5,
+          color: starColors[i % starColors.length]
+        });
+      }
+
+      skylineBuildings = [];
+      const bCount = Math.max(18, Math.floor(viewW / 54));
+      const windowPalettes = [
+        'rgba(240, 248, 255, 0.82)',
+        'rgba(0, 240, 255, 0.78)',
+        'rgba(96, 165, 250, 0.78)',
+        'rgba(192, 132, 252, 0.78)',
+        'rgba(244, 114, 182, 0.76)'
+      ];
+      for (let i = 0; i < bCount; i++) {
+        const normX = i / bCount;
+        const distTo101 = Math.abs(normX - 0.76);
+        const maxH = distTo101 < 0.08 ? 0.11 : 0.185;
+        skylineBuildings.push({
+          normX,
+          wRatio: (1 / bCount) * (0.72 + Math.random() * 0.35),
+          hRatio: 0.065 + Math.random() * maxH,
+          hue: 195 + Math.floor(Math.random() * 75),
+          winColor: windowPalettes[i % windowPalettes.length],
+          winSeed: Math.floor(Math.random() * 1000)
+        });
+      }
+    }
+
+    const rockets = [];
+    const sparks = [];
+    const hoverTrailParticles = [];
+    const heroCheerSparkles = [];
+    const confettiList = [];
+
+    const FIREWORK_COLORS = [
+      ['#00f0ff', '#38bdf8', '#f8fafc'],
+      ['#ff2a85', '#f472b6', '#fdf2f8'],
+      ['#a855f7', '#c084fc', '#00f0ff'],
+      ['#00ffa3', '#2dd4bf', '#f8fafc'],
+      ['#818cf8', '#e879f9', '#00f0ff']
+    ];
+
+    function spawnHoverboardTrailParticle(x, y, vx, vy) {
+      if (hoverTrailParticles.length > 180) return;
+      const trailPalette = ['#00f0ff', '#ff2a85', '#c084fc', '#00ffa3', '#f8fafc'];
+      hoverTrailParticles.push({
+        x, y, vx, vy,
+        size: 2.2 + Math.random() * 3.0,
+        alpha: 0.92,
+        decay: 1.35 + Math.random() * 0.7,
+        color: trailPalette[Math.floor(Math.random() * trailPalette.length)]
+      });
+    }
+
+    function spawnHeroCheerParticles() {
+      const colors = ['#00f0ff', '#ff2a85', '#c084fc', '#00ffa3', '#f8fafc'];
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 16) * Math.PI * 2 + Math.random() * 0.3;
+        const speed = 42 + Math.random() * 58;
+        heroCheerSparkles.push({
+          x: heroState.x + Math.cos(angle) * 28,
+          y: heroState.y + Math.sin(angle) * 22,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 32,
+          size: 5 + Math.random() * 4.5,
+          alpha: 1,
+          decay: 1.15 + Math.random() * 0.4,
+          color: colors[i % colors.length],
+          isHeart: i % 3 === 0
+        });
+      }
+    }
+
+    function launchFireworkTo(targetX, targetY, customType = null) {
+      const startX = targetX + (Math.random() - 0.5) * 26;
+      const startY = viewH * 0.835;
+      const palette = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+      rockets.push({
+        x: startX, y: startY, sx: startX, sy: startY,
+        tx: targetX, ty: Math.min(targetY, viewH * 0.70),
+        progress: 0, speed: 1.72 + Math.random() * 0.42,
+        palette,
+        type: customType || ['chrysanthemum', 'ring', 'heart', 'star', 'crown'][Math.floor(Math.random() * 5)],
+        trail: []
+      });
+      audioManager.playFireworkLaunch();
+    }
+
+    function createFireworkExplosion(x, y, type = 'chrysanthemum', palette = null, scale = 1) {
+      const colors = palette || FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+      skyFlashIntensity = Math.min(0.45, skyFlashIntensity + 0.14 * scale);
+      audioManager.playFireworkBurst(0.85 + Math.random() * 0.35);
+
+      const count = Math.floor((type === 'ring' ? 56 : 78) * scale);
+      for (let i = 0; i < count; i++) {
+        let vx = 0, vy = 0;
+        const baseSpeed = (112 + Math.random() * 138) * scale;
+
+        if (type === 'heart') {
+          const t = (i / count) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          vx = hx * 9.2 * scale;
+          vy = hy * 9.2 * scale;
+        } else if (type === 'star') {
+          const t = (i / count) * Math.PI * 2;
+          const starMod = 0.62 + 0.45 * Math.cos(5 * t);
+          vx = Math.cos(t) * 195 * starMod * scale;
+          vy = Math.sin(t) * 195 * starMod * scale;
+        } else if (type === 'ring') {
+          const t = (i / count) * Math.PI * 2;
+          const ringR = (i % 2 === 0 ? 188 : 116) * scale;
+          vx = Math.cos(t) * ringR;
+          vy = Math.sin(t) * ringR;
+        } else {
+          const angle = Math.random() * Math.PI * 2;
+          const radiusFactor = Math.sqrt(Math.random());
+          vx = Math.cos(angle) * baseSpeed * (0.45 + 0.75 * radiusFactor);
+          vy = Math.sin(angle) * baseSpeed * (0.45 + 0.75 * radiusFactor);
+        }
+
+        sparks.push({
+          x, y, vx, vy,
+          gravity: type === 'crown' ? 140 : 105,
+          drag: 0.965, alpha: 1,
+          decay: 0.52 + Math.random() * 0.35,
+          size: (2.0 + Math.random() * 1.8) * Math.min(1.3, scale),
+          color: colors[i % colors.length],
+          twinkle: Math.random() > 0.38,
+          prevX: x, prevY: y
+        });
+      }
+    }
+
+    let is101ShowRunning = false;
+    function triggerTaipei101TowerShow() {
+      if (is101ShowRunning) return;
+      is101ShowRunning = true;
+
+      const hintEl = document.getElementById('taipei101Hint');
+      if (hintEl) hintEl.style.opacity = '0.25';
+
+      const tiers = taipei101Bounds.tierCoords;
+      tiers.forEach((tier, idx) => {
+        setTimeout(() => {
+          const palette = FIREWORK_COLORS[idx % FIREWORK_COLORS.length];
+          spawn101SidePlume(tier.leftX, tier.topY, -1, palette);
+          spawn101SidePlume(tier.rightX, tier.topY, 1, palette);
+          audioManager.playFireworkBurst(0.9 + idx * 0.06);
+          skyFlashIntensity = Math.min(0.5, skyFlashIntensity + 0.09);
+        }, idx * 140);
+      });
+
+      setTimeout(() => {
+        createFireworkExplosion(taipei101Bounds.cx, taipei101Bounds.spireTopY - 12, 'crown', ['#00f0ff', '#ff2a85', '#c084fc', '#f8fafc'], 1.38);
+        createFireworkExplosion(taipei101Bounds.cx, taipei101Bounds.spireTopY - 18, 'ring', ['#00ffa3', '#00f0ff', '#f8fafc'], 1.18);
+        is101ShowRunning = false;
+      }, tiers.length * 140 + 160);
+    }
+
+    function spawn101SidePlume(x, y, dir, palette) {
+      for (let i = 0; i < 24; i++) {
+        const spreadAngle = (dir === -1 ? Math.PI * 0.82 : Math.PI * 0.18) + (Math.random() - 0.5) * 0.55;
+        const speed = 135 + Math.random() * 145;
+        sparks.push({
+          x, y,
+          vx: Math.cos(spreadAngle) * speed,
+          vy: Math.sin(spreadAngle) * speed - 65,
+          gravity: 155, drag: 0.96, alpha: 1,
+          decay: 0.65 + Math.random() * 0.3,
+          size: 2.2 + Math.random() * 1.4,
+          color: palette[i % palette.length],
+          twinkle: true, prevX: x, prevY: y
+        });
+      }
+    }
+
+    function spawnCyberConfetti(amount = 105) {
+      for (let i = 0; i < amount; i++) {
+        confettiList.push({
+          x: Math.random() * viewW,
+          y: -20 - Math.random() * viewH * 0.35,
+          vx: (Math.random() - 0.5) * 75,
+          vy: 78 + Math.random() * 115,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 7,
+          color: randomCyberColor()
+        });
+      }
+    }
+
+    const textFireworkParticles = [];
+    function spawnTextFirework2027() {
+      const off = document.createElement('canvas');
+      off.width = 760;
+      off.height = 240;
+      const oCtx = off.getContext('2d');
+      oCtx.fillStyle = '#ffffff';
+      oCtx.textAlign = 'center';
+      oCtx.textBaseline = 'middle';
+      oCtx.font = '900 92px Orbitron, "Noto Sans TC", sans-serif';
+      oCtx.fillText('2027', 380, 68);
+      oCtx.font = '900 66px Orbitron, "Noto Sans TC", sans-serif';
+      oCtx.fillText('HAPPY NEW YEAR', 380, 162);
+
+      const img = oCtx.getImageData(0, 0, off.width, off.height).data;
+      const targetW = Math.min(viewW * 0.90, 560);
+      const scale = targetW / off.width;
+      const startX = (viewW - off.width * scale) / 2;
+      const startY = viewH * 0.24;
+      const palette = ['#00f0ff', '#ff2a85', '#c084fc', '#00ffa3', '#f8fafc'];
+
+      audioManager.playGrandFanfare();
+      skyFlashIntensity = 0.42;
+
+      for (let y = 0; y < off.height; y += 6) {
+        for (let x = 0; x < off.width; x += 6) {
+          if (img[(y * off.width + x) * 4 + 3] > 140) {
+            const tx = startX + x * scale;
+            const ty = startY + y * scale;
+            textFireworkParticles.push({
+              x: viewW * 0.5 + (Math.random() - 0.5) * 90,
+              y: viewH * 0.78,
+              tx, ty, t: 0,
+              speed: 1.25 + Math.random() * 0.45,
+              hold: 1.45, alpha: 1,
+              size: Math.max(2.0, scale * 3.1),
+              color: palette[(x + y) % palette.length]
+            });
+          }
+        }
+      }
+    }
+
+    const TOWER_LED_MESSAGES = [
+      '中保科技新年快樂',
+      '2027新年快樂',
+      '感謝相伴繼續同行'
+    ];
+
+    function drawTaipei101(timeSec) {
+      const px = parallax.currX * 26;
+      const py = parallax.currY * 14;
+      const isMobile = viewW <= 768;
+      const cx = (isMobile ? viewW * 0.77 : viewW * 0.76) + px;
+      const horizonY = viewH * 0.83 + py;
+
+      const totalTowerH = Math.min(viewH * 0.63, isMobile ? 460 : 540);
+      const baseH = totalTowerH * 0.16;
+      const tierH = (totalTowerH * 0.66) / 8;
+      const spireH = totalTowerH * 0.18;
+      const baseW = Math.max(isMobile ? 56 : 50, totalTowerH * (isMobile ? 0.145 : 0.128));
+
+      taipei101Bounds.cx = cx;
+      taipei101Bounds.baseY = horizonY;
+      taipei101Bounds.topY = horizonY - baseH - tierH * 8;
+      taipei101Bounds.spireTopY = taipei101Bounds.topY - spireH;
+      taipei101Bounds.halfWidth = baseW * 0.82;
+      taipei101Bounds.tierCoords = [];
+
+      ctx.save();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let b = -1; b <= 1; b += 2) {
+        const swing = Math.sin(timeSec * 1.1 + (b > 0 ? 0 : 1.5)) * 0.35 + b * 0.38;
+        const beamLen = viewH * 0.65;
+        const bx = cx + Math.sin(swing) * beamLen;
+        const by = taipei101Bounds.topY - Math.cos(swing) * beamLen;
+        const beamGrad = ctx.createLinearGradient(cx, taipei101Bounds.topY, bx, by);
+        beamGrad.addColorStop(0, 'rgba(0, 240, 255, 0.38)');
+        beamGrad.addColorStop(0.5, 'rgba(168, 85, 247, 0.18)');
+        beamGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        ctx.strokeStyle = beamGrad;
+        ctx.lineWidth = 26;
+        ctx.beginPath();
+        ctx.moveTo(cx, taipei101Bounds.topY + 10);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const baseTopY = horizonY - baseH;
+      const baseBottomHalf = baseW * 0.66;
+      const baseTopHalf = baseW * 0.48;
+
+      const glassGrad = ctx.createLinearGradient(cx - baseBottomHalf, baseTopY, cx + baseBottomHalf, horizonY);
+      glassGrad.addColorStop(0, '#164e78');
+      glassGrad.addColorStop(0.5, '#2563eb');
+      glassGrad.addColorStop(1, '#1e1b4b');
+
+      ctx.fillStyle = glassGrad;
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - baseBottomHalf, horizonY);
+      ctx.lineTo(cx + baseBottomHalf, horizonY);
+      ctx.lineTo(cx + baseTopHalf, baseTopY);
+      ctx.lineTo(cx - baseTopHalf, baseTopY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (let i = 0; i < 8; i++) {
+        const yBottom = baseTopY - i * tierH;
+        const yTop = yBottom - tierH;
+        const taper = 1 - i * 0.022;
+        const bHalf = baseW * 0.44 * taper;
+        const tHalf = baseW * 0.56 * taper;
+
+        taipei101Bounds.tierCoords.push({ leftX: cx - tHalf, rightX: cx + tHalf, topY: yTop });
+
+        const tGrad = ctx.createLinearGradient(cx - tHalf, yTop, cx + tHalf, yBottom);
+        tGrad.addColorStop(0, '#0e4f78');
+        tGrad.addColorStop(0.38, '#0284c7');
+        tGrad.addColorStop(0.72, '#3b0764');
+        tGrad.addColorStop(1, '#0f172a');
+
+        ctx.fillStyle = tGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx - bHalf, yBottom);
+        ctx.lineTo(cx + bHalf, yBottom);
+        ctx.lineTo(cx + tHalf, yTop);
+        ctx.lineTo(cx - tHalf, yTop);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const msgIndex = Math.floor(timeSec / 4.5) % TOWER_LED_MESSAGES.length;
+        const activeText = TOWER_LED_MESSAGES[msgIndex];
+        const charIndex = 7 - i;
+        if (charIndex >= 0 && charIndex < activeText.length) {
+          const ch = activeText[charIndex];
+          const highlightWave = Math.sin(timeSec * 3.2 - charIndex * 0.55);
+          const fontSize = Math.max(14, Math.floor(tierH * 0.68));
+          const centerY = (yTop + yBottom) / 2 + 1;
+
+          ctx.save();
+          ctx.font = `900 ${fontSize}px "Noto Sans TC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.strokeStyle = 'rgba(6, 18, 46, 0.85)';
+          ctx.lineWidth = 3.5;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(ch, cx, centerY);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = highlightWave > 0.2 ? '#00f0ff' : '#ff2a85';
+          ctx.shadowBlur = 12;
+          ctx.fillText(ch, cx, centerY);
+          ctx.restore();
+        }
+      }
+
+      const roofY = baseTopY - 8 * tierH;
+      const neckW = baseW * 0.22;
+      const neckH = spireH * 0.28;
+      ctx.fillStyle = '#1e3a8a';
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.rect(cx - neckW, roofY - neckH, neckW * 2, neckH);
+      ctx.fill();
+      ctx.stroke();
+
+      const spireTop = roofY - spireH;
+      const spireGrad = ctx.createLinearGradient(cx, spireTop, cx, roofY - neckH);
+      spireGrad.addColorStop(0, '#ffffff');
+      spireGrad.addColorStop(0.45, '#00f0ff');
+      spireGrad.addColorStop(1, '#ff2a85');
+      ctx.strokeStyle = spireGrad;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, roofY - neckH);
+      ctx.lineTo(cx, spireTop);
+      ctx.stroke();
+
+      ctx.restore();
+
+      const hintEl = document.getElementById('taipei101Hint');
+      if (hintEl) {
+        if (viewW <= 768) {
+          const footerEl = document.getElementById('bottomHudFooter');
+          const footerTop = footerEl ? footerEl.getBoundingClientRect().top : (viewH - 84);
+          const hintW = hintEl.offsetWidth || 205;
+          hintEl.style.left = `${Math.max(10, (viewW - hintW) / 2)}px`;
+          hintEl.style.top = `${Math.max(160, footerTop - 44)}px`;
+        } else {
+          const labelX = Math.max(12, Math.min(viewW - 225, cx - baseW * 0.7 - 210));
+          const labelY = Math.max(88, roofY + tierH * 2.2);
+          hintEl.style.left = `${labelX}px`;
+          hintEl.style.top = `${labelY}px`;
+        }
+      }
+    }
+
+    function renderMainScene(dt, timeSec) {
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH * 0.85);
+      skyGrad.addColorStop(0, '#0a1c4a');
+      skyGrad.addColorStop(0.45, '#122c6e');
+      skyGrad.addColorStop(0.82, '#1b3d8f');
+      skyGrad.addColorStop(1, '#2563eb');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      if (skyFlashIntensity > 0.005) {
+        ctx.fillStyle = `rgba(140, 220, 255, ${skyFlashIntensity * 0.35})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+        skyFlashIntensity *= Math.pow(0.18, dt);
+      }
+
+      const starPx = parallax.currX * 8;
+      const starPy = parallax.currY * 6;
+      for (const s of stars) {
+        const alpha = 0.45 + 0.55 * Math.sin(timeSec * s.speed + s.phase);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(s.x * viewW + starPx, s.y * viewH + starPy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      const horizonY = viewH * 0.83 + parallax.currY * 14;
+      const cityPx = parallax.currX * 16;
+
+      for (const b of skylineBuildings) {
+        const bx = b.normX * viewW + cityPx;
+        const bw = b.wRatio * viewW;
+        const bh = b.hRatio * viewH;
+        const by = horizonY - bh;
+
+        const bGrad = ctx.createLinearGradient(bx, by, bx, horizonY);
+        bGrad.addColorStop(0, `hsla(${b.hue}, 72%, 27%, 0.92)`);
+        bGrad.addColorStop(1, `hsla(${b.hue}, 68%, 16%, 0.96)`);
+        ctx.fillStyle = bGrad;
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.36)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.rect(bx, by, bw, bh);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = b.winColor;
+        const cols = Math.max(2, Math.floor(bw / 10));
+        const rows = Math.max(3, Math.floor(bh / 12));
+        for (let r = 1; r < rows; r++) {
+          for (let c = 1; c < cols; c++) {
+            if ((r * 7 + c * 13 + b.winSeed) % 3 !== 0) {
+              ctx.fillRect(bx + c * (bw / cols) - 2, by + r * (bh / rows) - 2, 3.5, 4.5);
+            }
+          }
+        }
+      }
+
+      drawTaipei101(timeSec);
+
+      const waterH = viewH - horizonY;
+      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+      waterGrad.addColorStop(0, '#123572');
+      waterGrad.addColorStop(0.38, '#0c2352');
+      waterGrad.addColorStop(1, '#061333');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, horizonY, viewW, waterH + 30);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, horizonY, viewW, waterH + 20);
+      ctx.clip();
+      for (let w = 0; w < 18; w++) {
+        const wy = horizonY + 6 + w * (waterH / 18);
+        const ripple = Math.sin(timeSec * 3.5 + w * 0.9) * (6 + w * 1.2);
+        const width101 = (36 + w * 3.2);
+        ctx.fillStyle = w % 2 === 0 ? 'rgba(0, 240, 255, 0.30)' : 'rgba(255, 42, 133, 0.28)';
+        ctx.fillRect(taipei101Bounds.cx - width101 / 2 + ripple, wy, width101, 2.5);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = hoverTrailParticles.length - 1; i >= 0; i--) {
+        const p = hoverTrailParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= p.decay * dt;
+        if (p.alpha <= 0.02) { hoverTrailParticles.splice(i, 1); continue; }
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.progress += r.speed * dt;
+        const t = Math.min(1, r.progress);
+        const ease = 1 - Math.pow(1 - t, 2.2);
+        r.x = r.sx + (r.tx - r.sx) * ease;
+        r.y = r.sy + (r.ty - r.sy) * ease;
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 10) r.trail.shift();
+
+        for (let k = 0; k < r.trail.length; k++) {
+          const pt = r.trail[k];
+          ctx.fillStyle = k % 2 === 0 ? '#00f0ff' : '#ff2a85';
+          ctx.globalAlpha = (k / r.trail.length) * 0.88;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.5 + (k / r.trail.length) * 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (t >= 1) {
+          createFireworkExplosion(r.tx, r.ty, r.type, r.palette, 1);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.prevX = sp.x; sp.prevY = sp.y;
+        sp.vx *= Math.pow(sp.drag, dt * 60);
+        sp.vy *= Math.pow(sp.drag, dt * 60);
+        sp.vy += sp.gravity * dt;
+        sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+        sp.alpha -= sp.decay * dt;
+        if (sp.alpha <= 0.02) { sparks.splice(i, 1); continue; }
+        const flicker = sp.twinkle ? (0.65 + 0.35 * Math.sin(timeSec * 28 + i)) : 1;
+        ctx.globalAlpha = Math.max(0, sp.alpha * flicker);
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = sp.size;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sp.prevX, sp.prevY);
+        ctx.lineTo(sp.x, sp.y);
+        ctx.stroke();
+      }
+
+      for (let i = heroCheerSparkles.length - 1; i >= 0; i--) {
+        const sp = heroCheerSparkles[i];
+        sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy -= 18 * dt;
+        sp.alpha -= sp.decay * dt;
+        if (sp.alpha <= 0.02) { heroCheerSparkles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.fillStyle = sp.color;
+        ctx.globalAlpha = sp.alpha;
+        const r = sp.size;
+        ctx.beginPath();
+        ctx.moveTo(0, -r); ctx.lineTo(r * 0.35, -r * 0.35); ctx.lineTo(r, 0);
+        ctx.lineTo(r * 0.35, r * 0.35); ctx.lineTo(0, r); ctx.lineTo(-r * 0.35, r * 0.35);
+        ctx.lineTo(-r, 0); ctx.lineTo(-r * 0.35, -r * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      for (let i = confettiList.length - 1; i >= 0; i--) {
+        const c = confettiList[i];
+        c.x += c.vx * dt + Math.sin(timeSec * 3 + i) * 0.8;
+        c.y += c.vy * dt;
+        c.rot += c.rotSpeed * dt;
+        if (c.y > viewH + 25) { confettiList.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.globalAlpha = 0.92;
+        ctx.fillRect(-c.size / 2, -c.size * 0.3, c.size, c.size * 0.6);
+        ctx.restore();
+      }
+
+      if (textFireworkParticles.length > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = textFireworkParticles.length - 1; i >= 0; i--) {
+          const tp = textFireworkParticles[i];
+          if (tp.t < 1) {
+            tp.t = Math.min(1, tp.t + tp.speed * dt);
+            const ease = 1 - Math.pow(1 - tp.t, 2.4);
+            tp.x = tp.x + (tp.tx - tp.x) * ease * 0.22;
+            tp.y = tp.y + (tp.ty - tp.y) * ease * 0.22;
+          } else {
+            tp.x += (tp.tx - tp.x) * Math.min(1, dt * 8);
+            tp.y += (tp.ty - tp.y) * Math.min(1, dt * 8);
+            tp.hold -= dt;
+            if (tp.hold <= 0) tp.alpha -= dt * 0.95;
+          }
+          if (tp.alpha <= 0.02) { textFireworkParticles.splice(i, 1); continue; }
+          ctx.globalAlpha = tp.alpha;
+          ctx.fillStyle = tp.color;
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    const LUCKY_BLESSINGS = [
+      '羊年行大運！',
+      '2027 喜氣洋洋 ✦',
+      '羊年開泰・好運連連',
+      '平安健康・萬事如意',
+      '2027 財源廣進 ✦'
+    ];
+
+    let bubbleAnimTimeout = null;
+    function showHeroSpeechBubble(customText = null) {
+      const bubble = document.getElementById('heroSpeechBubble');
+      const textEl = document.getElementById('heroSpeechText');
+      if (!bubble || !textEl) return;
+      textEl.textContent = customText || LUCKY_BLESSINGS[Math.floor(Math.random() * LUCKY_BLESSINGS.length)];
+      bubble.classList.remove('speech-bubble-anim');
+      void bubble.offsetWidth;
+      bubble.classList.add('speech-bubble-anim');
+      if (bubbleAnimTimeout) clearTimeout(bubbleAnimTimeout);
+      bubbleAnimTimeout = setTimeout(() => bubble.classList.remove('speech-bubble-anim'), 3250);
+    }
+
+    function updateEnergyUI() {
+      const dots = document.querySelectorAll('#energyDots span');
+      dots.forEach((dot, idx) => {
+        if (idx < heroState.energyCount) {
+          dot.className = 'w-3 h-3 rounded-full bg-gradient-to-r from-cyan-300 via-purple-400 to-pink-400 border border-white shadow shadow-pink-400 transition-all duration-300 scale-125';
+        } else {
+          dot.className = 'w-3 h-3 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300';
+        }
+      });
+      setTextIfPresent('energyCountText', `${heroState.energyCount}/5`);
+    }
+
+    function triggerHeroCheerBounce(withParticles = true) {
+      heroState.cheerJumpProgress = 0.01;
+      heroState.squashX = 0.93;
+      heroState.squashY = 1.09;
+      heroState.cheerRings.push({ progress: 0, color: '#00f0ff' }, { progress: 0.18, color: '#ff2a85' });
+      if (withParticles) spawnHeroCheerParticles();
+    }
+
+    function fadeOut101Hint() {
+      const hintEl = document.getElementById('taipei101Hint');
+      if (hintEl) hintEl.style.opacity = '0';
+    }
+
+    function addHeroEnergyAndCheckFinale() {
+      heroState.energyCount = Math.min(5, heroState.energyCount + 1);
+      updateEnergyUI();
+      if (heroState.energyCount >= 5) {
+        triggerGrandFinale2027();
+        return true;
+      }
+      return false;
+    }
+
+    let hasTappedHeroOnce = false;
+    function handleHeroDirectClick() {
+      audioManager.init();
+      if (!hasTappedHeroOnce) {
+        hasTappedHeroOnce = true;
+        const tapHint = document.getElementById('heroTapHint');
+        if (tapHint) {
+          tapHint.style.opacity = '0';
+          setTimeout(() => { tapHint.style.display = 'none'; }, 320);
+        }
+      }
+      fadeOut101Hint();
+      heroState.poseIndex = (heroState.poseIndex + 1) % 4;
+      triggerHeroCheerBounce(true);
+      audioManager.playHeroCheerSfx(heroState.energyCount + 1);
+
+      const triggeredFinale = addHeroEnergyAndCheckFinale();
+      if (!triggeredFinale) {
+        showHeroSpeechBubble();
+        const types = ['heart', 'crown', 'star', 'ring'];
+        for (let i = 0; i < 3; i++) {
+          const rx = viewW * (0.18 + i * 0.28 + (Math.random() - 0.5) * 0.12);
+          const ry = viewH * (0.15 + Math.random() * 0.20);
+          setTimeout(() => launchFireworkTo(rx, ry, types[(heroState.poseIndex + i) % types.length]), i * 160);
+        }
+      }
+    }
+
+    function triggerHeroHappyReaction(hit101 = false) {
+      heroState.poseIndex = hit101 ? 3 : ((heroState.poseIndex + 1) % 4);
+      heroState.cheerJumpProgress = 0.01;
+      heroState.squashX = 0.95;
+      heroState.squashY = 1.06;
+      heroState.cheerRings.push({ progress: 0, color: hit101 ? '#ff2a85' : '#00f0ff' });
+    }
+
+    function triggerGrandFinale2027() {
+      audioManager.init();
+      audioManager.playGrandFanfare();
+      fadeOut101Hint();
+      heroState.poseIndex = 3;
+      heroState.finaleDanceTimer = 4.5;
+      triggerHeroCheerBounce(true);
+      showHeroSpeechBubble('2027 能量滿載・全場煙火齊發 ✦');
+      triggerTaipei101TowerShow();
+      spawnCyberConfetti(120);
+      for (let i = 0; i < 7; i++) {
+        setTimeout(() => {
+          launchFireworkTo(viewW * (0.14 + Math.random() * 0.72), viewH * (0.14 + Math.random() * 0.26), ['crown', 'heart', 'star', 'ring', 'chrysanthemum'][i % 5]);
+        }, i * 240);
+      }
+      setTimeout(() => { heroState.energyCount = 0; updateEnergyUI(); }, 2800);
+    }
+
+    function resizeCanvas() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initEnvironmentElements();
+    }
+
+    function bindEvents() {
+      window.addEventListener('resize', resizeCanvas);
+
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / Math.max(1, viewW)) * 2 - 1;
+        const ny = (e.clientY / Math.max(1, viewH)) * 2 - 1;
+        parallax.targetX = Math.max(-1, Math.min(1, nx));
+        parallax.targetY = Math.max(-1, Math.min(1, ny));
+
+        const modal = document.getElementById('cardModal');
+        if (!modal.classList.contains('hidden')) {
+          const cardInner = document.getElementById('holoCardInner');
+          cardInner.style.transform = `rotateY(${nx * 8}deg) rotateX(${-ny * 8}deg)`;
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        audioManager.init();
+        fadeOut101Hint();
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        const hit101 =
+          Math.abs(clickX - taipei101Bounds.cx) <= taipei101Bounds.halfWidth + 24 &&
+          clickY >= taipei101Bounds.spireTopY - 20 &&
+          clickY <= taipei101Bounds.baseY + 10;
+
+        if (hit101) {
+          triggerHeroHappyReaction(true);
+          triggerTaipei101TowerShow();
+          showHeroSpeechBubble('中保科技 祝您新年快樂 ✦');
+          showToast('觸發摩天大樓全棟環繞跨年煙火秀！');
+        } else {
+          triggerHeroHappyReaction(false);
+          launchFireworkTo(clickX, clickY);
+        }
+      });
+
+      heroBtnEl.addEventListener('click', (e) => { e.stopPropagation(); handleHeroDirectClick(); });
+      const heroTapHintEl = document.getElementById('heroTapHint');
+      if (heroTapHintEl) heroTapHintEl.addEventListener('click', (e) => { e.stopPropagation(); handleHeroDirectClick(); });
+
+      document.getElementById('grandFinaleBtn').addEventListener('click', () => {
+        heroState.energyCount = 5;
+        updateEnergyUI();
+        triggerGrandFinale2027();
+      });
+
+      document.getElementById('sfxToggleBtn').addEventListener('click', () => audioManager.toggleSfx());
+
+      const cardModal = document.getElementById('cardModal');
+      const holoCardInner = document.getElementById('holoCardInner');
+      const viewSection = document.getElementById('cardViewSection');
+      const editSection = document.getElementById('cardEditSection');
+
+      function openCardModal(editMode = true) {
+        audioManager.init();
+        applySenderGreetingUI();
+        if (editMode) {
+          viewSection.classList.add('hidden');
+          editSection.classList.remove('hidden');
+          const inputEl = document.getElementById('inputCardSender');
+          inputEl.value = hasCustomUrlCard ? currentCardData.sender : '';
+          setTimeout(() => inputEl.focus(), 60);
+        } else {
+          editSection.classList.add('hidden');
+          viewSection.classList.remove('hidden');
+        }
+        document.body.classList.add('modal-open');
+        cardModal.classList.remove('hidden');
+        cardModal.classList.add('flex');
+        holoCardInner.classList.remove('card-enter');
+        void holoCardInner.offsetWidth;
+        holoCardInner.classList.add('card-enter');
+      }
+
+      function closeCardModal() {
+        document.body.classList.remove('modal-open');
+        cardModal.classList.add('hidden');
+        cardModal.classList.remove('flex');
+        holoCardInner.style.transform = '';
+      }
+
+      document.getElementById('openCardBtn').addEventListener('click', () => openCardModal(true));
+      document.getElementById('closeCardBtn').addEventListener('click', closeCardModal);
+      document.getElementById('switchEditBtn').addEventListener('click', () => openCardModal(true));
+      document.getElementById('cancelEditBtn').addEventListener('click', closeCardModal);
+      document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+        const shareUrl = buildShareableUrl(DEFAULT_GREETING.message, currentCardData.sender);
+        copyTextToClipboard(shareUrl);
+        showToast('專屬 2027 祝賀連結已複製！快傳給親友吧！');
+        if (audioManager.sfxEnabled) audioManager.playPowerChime();
+      });
+      cardModal.addEventListener('click', (e) => { if (e.target === cardModal) closeCardModal(); });
+
+      document.getElementById('saveCardBtn').addEventListener('click', () => {
+        const newSender = document.getElementById('inputCardSender').value.trim();
+        if (newSender) {
+          currentCardData.sender = newSender;
+          hasCustomUrlCard = newSender !== DEFAULT_GREETING.sender;
+        }
+        currentCardData.message = DEFAULT_GREETING.message;
+
+        applySenderGreetingUI();
+        editSection.classList.add('hidden');
+        viewSection.classList.remove('hidden');
+
+        const shareUrl = buildShareableUrl(currentCardData.message, currentCardData.sender);
+        copyTextToClipboard(shareUrl);
+        showToast('名字已更新並複製專屬分享連結！');
+        if (audioManager.sfxEnabled) audioManager.playPowerChime();
+        launchFireworkTo(viewW * 0.5, viewH * 0.25, 'heart');
+      });
+
+      const startCountdownBtn = document.getElementById('startCountdownBtn');
+      const countdownOverlay = document.getElementById('countdownOverlay');
+      const countdownStartBox = document.getElementById('countdownStartBox');
+      const countdownNumberDisplay = document.getElementById('countdownNumberDisplay');
+      let isCountdownRunning = false;
+
+      startCountdownBtn.addEventListener('click', () => {
+        if (isCountdownRunning) return;
+        isCountdownRunning = true;
+        audioManager.init();
+
+        countdownStartBox.classList.add('hidden');
+        countdownNumberDisplay.classList.remove('hidden');
+
+        const steps = [3, 2, 1];
+        steps.forEach((num, idx) => {
+          setTimeout(() => {
+            countdownNumberDisplay.textContent = String(num);
+            countdownNumberDisplay.classList.remove('count-number-anim');
+            void countdownNumberDisplay.offsetWidth;
+            countdownNumberDisplay.classList.add('count-number-anim');
+            audioManager.playCountdownTick(num);
+          }, idx * 1000);
+        });
+
+        setTimeout(() => {
+          isCountdownFinished = true;
+          countdownOverlay.classList.add('fade-out');
+          spawnTextFirework2027();
+          triggerTaipei101TowerShow();
+          spawnCyberConfetti(95);
+          triggerHeroCheerBounce(true);
+          showHeroSpeechBubble('羊年行大運・2027 新年快樂 ✦');
+          setTimeout(() => { countdownOverlay.style.display = 'none'; }, 700);
+        }, 3000);
+      });
+    }
+
+    let lastTimestamp = 0;
+    let ambientFireworkTimer = 0;
+    let isCountdownFinished = false;
+
+    function animateLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+      const timeSec = timestamp / 1000;
+
+      parallax.currX += (parallax.targetX - parallax.currX) * Math.min(1, dt * 5);
+      parallax.currY += (parallax.targetY - parallax.currY) * Math.min(1, dt * 5);
+
+      if (isCountdownFinished) {
+        ambientFireworkTimer += dt;
+        if (ambientFireworkTimer > 2.8) {
+          ambientFireworkTimer = 0;
+          if (rockets.length < 3) {
+            launchFireworkTo(viewW * (0.18 + Math.random() * 0.65), viewH * (0.15 + Math.random() * 0.25));
+          }
+        }
+      }
+
+      renderMainScene(dt, timeSec);
+      updateHeroFlightAndRender(dt, timeSec);
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.onload = function () {
+      loadGreetingFromUrl();
+      initHeroImage();
+      resizeCanvas();
+      bindEvents();
+      updateAudioUI();
+      setTimeout(() => fadeOut101Hint(), 6000);
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>
